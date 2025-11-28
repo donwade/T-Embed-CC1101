@@ -17,7 +17,7 @@
  *  868/915MHz
  *  434MHz
  */
-static float CC1101_freq = 315;
+static float CC1101_freq = 903;
 
 SPIClass radioSPI = SPIClass(HSPI);
 CC1101 radio = new Module(BOARD_LORA_CS, BOARD_LORA_IO0, -1, BOARD_LORA_IO2, radioSPI);
@@ -33,18 +33,23 @@ void setFlag(void)
 
 void setup()
 {
+	Serial.begin(115200);
+	delay(2000);
+	
     // LORA、SD and LCD use the same spi, in order to avoid mutual influence;
     // before powering on, all CS signals should be pulled high and in an unselected state;
-    pinMode(TFT_CS, OUTPUT);
-    digitalWrite(TFT_CS, HIGH);
-    pinMode(BOARD_SD_CS, OUTPUT);
-    digitalWrite(BOARD_SD_CS, HIGH);
+//    pinMode(TFT_CS, OUTPUT);
+//    digitalWrite(TFT_CS, HIGH);
+
+//    pinMode(BOARD_SD_CS, OUTPUT);
+//    digitalWrite(BOARD_SD_CS, HIGH);
+
+
     pinMode(BOARD_LORA_CS, OUTPUT);
     digitalWrite(BOARD_LORA_CS, HIGH);
 
-    // Init system
-    Serial.begin(115200);
 
+#if 0    
     pinMode(BOARD_PWR_EN, OUTPUT);
     digitalWrite(BOARD_PWR_EN, HIGH); // Power on CC1101 and WS2812
 
@@ -75,6 +80,7 @@ void setup()
         digitalWrite(BOARD_LORA_SW1, LOW);
         digitalWrite(BOARD_LORA_SW0, HIGH);
     }
+#endif
 
     radioSPI.begin(BOARD_LORA_SCK, BOARD_LORA_MISO, BOARD_LORA_MOSI);
 
@@ -115,7 +121,7 @@ void setup()
     ASSERT_FUN("setFrequencyDeviation", radio.setFrequencyDeviation(5.2));
 
     // set output power to 10 dBm
-    ASSERT_FUN("setOutputPower", radio.setOutputPower(10));
+    ASSERT_FUN("setOutputPower", radio.setOutputPower(-20));
 
     // 2 bytes can be set as sync word
     ASSERT_FUN("setSyncWord", radio.setSyncWord(0x01, 0x23));
@@ -164,7 +170,7 @@ void loop()
         radio.finishTransmit();
 
         // wait a second before transmitting again
-        delay(500);
+        delay(2000);
 
         // send another one
         Serial.print(F("[CC1101] Sending another packet ... "));
